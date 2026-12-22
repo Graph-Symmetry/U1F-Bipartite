@@ -29,9 +29,6 @@ up to isomorphism: 24 classes, every one with a non-trivial automorphism group.
   line per factor, a list of vertex pairs `u v u v ...` on the 2n vertices.
 - `src/` — `knu1f_bip.cpp`, the search program (C++17, MSVC). Build with `build.bat`.
 - `runs/` — one batch file per type, with its result; see "Running the search".
-- `logs/` — logs of the original K(12,12) and K(13,13) runs of December 2026: `night1` = K(12,12) without 4.20
-  (and time estimates for K(13,13)), `night2` = K(13,13) without 4.6.16, `night3` = K(13,13) 4.6.16,
-  `night4` = K(12,12) 4.20.
 - `animation/k66_u1f.html` — step-by-step animation of the method on K(6,6), type 4.8 (open in a browser;
   single file). `gen_k66_data.py` generates its data.
 - `analysis/` — the checks of Section 4.1 (pure Python, plus one C++ program):
