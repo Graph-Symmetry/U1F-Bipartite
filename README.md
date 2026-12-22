@@ -31,19 +31,15 @@ up to isomorphism: 24 classes, every one with a non-trivial automorphism group.
 - `runs/` — one batch file per type, with its result; see "Running the search".
 - `animation/k66_u1f.html` — step-by-step animation of the method on K(6,6), type 4.8 (open in a browser;
   single file). `gen_k66_data.py` generates its data.
-- `analysis/` — the checks of Section 4.1 (pure Python, plus one C++ program):
-  - `python symmetry.py` — automorphism group of every class and its action on the factors (starter structure);
-  - `python quadratic.py` — bordered quadratic Latin squares and the classes they give;
-  - `build_cyclic.bat`, `cyclic.exe out.txt`, `python cyclic_match.py out.txt` — every diagonally cyclic and
-    bordered diagonally cyclic Latin square of order <= 13: all 849 uniform non-perfect factorisations they
-    give are isomorphic to classes in `classes/`.
+- `analysis/` — the checks of Section 4.1, one `.bat` file each: `symmetry.bat` (automorphisms and starters),
+  `quadratic.bat` (bordered quadratic Latin squares), `cyclic.bat` (diagonally cyclic Latin squares).
+  See `analysis/README.md` for examples.
 
 ## Running the search
 
 Build the program first with `build.bat`. Then start the `.bat` file of a type, for example `runs/K12-12/C4-20.bat`;
-`C4-20.txt` next to it is its result. See `runs/README.md` for
-the details. Each run searches the type completely and compares the classes it finds with
-the stored result. Stop with Ctrl+C; when started again, a run continues after the last finished part.
+`C4-20.txt` next to it is its result. See `runs/README.md` for the details.
+Each run searches the type completely and compares the classes it finds with the stored result. Stop with Ctrl+C; when started again, a run continues after the last finished part.
 
 | folder | types | time (6 threads) |
 |---|---|---|
@@ -62,3 +58,9 @@ classes; for K(8,8) 4.12, K(9,9) 6.6.6 and K(11,11) 6.6.10 they are given there 
 
 To call the program directly: `knu1f_bip.exe <n> <type> max <threads> <K> <first job> <last job>`,
 e.g. `knu1f_bip.exe 8 4.12 max 4 8 0 12`.
+
+## Help
+
+Read `runs/README.md` for the searches and `analysis/README.md` for the checks. For a question or a problem, open an
+issue: https://github.com/Graph-Symmetry/U1F-Bipartite/issues. Please give the `.bat` file you started and the text it
+printed.

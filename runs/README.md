@@ -60,3 +60,5 @@ The first line gives the type and the number of classes. Each class has a header
 automorphism group, then n lines, one per factor. A line lists the edges of the factor as pairs of vertices:
 `0 3  1 2  4 15` are the edges 0-3, 1-2 and 4-15. The vertices are 0 to 2n-1; the even ones are one side of K(n,n) and
 the odd ones the other.
+
+Questions: see "Help" in the main README.
