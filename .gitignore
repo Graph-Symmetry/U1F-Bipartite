@@ -3,4 +3,4 @@
 *.out
 __pycache__/
 analysis/cyclic_out.txt
-runs/K*_U1F_*.txt
+work_K*/
