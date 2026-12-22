@@ -1,0 +1,27 @@
+{
+  "title": "Non-perfect uniform 1-factorisations of K(n,n) up to K(13,13)",
+  "upload_type": "dataset",
+  "description": "<p>Complete list, up to isomorphism, of the non-perfect uniform 1-factorisations of the complete bipartite graph K(n,n) for 2 &le; n &le; 13: 24 classes, each with its automorphism group order. A 1-factorisation is uniform when every pair of its factors has the same cycle type. One text file per type and a README with the file format. Code and preprint: https://github.com/Graph-Symmetry/U1F-Bipartite</p>",
+  "creators": [
+    {
+      "name": "Tertitski, Leonid M.",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0002-7556-9552"
+    }
+  ],
+  "keywords": [
+    "1-factorisation",
+    "one-factorization",
+    "uniform 1-factorisation",
+    "complete bipartite graph",
+    "Latin square",
+    "row cycle",
+    "combinatorial enumeration",
+    "automorphism group",
+    "K(11,11)",
+    "K(12,12)",
+    "K(13,13)"
+  ],
+  "license": "cc-zero",
+  "access_right": "open"
+}

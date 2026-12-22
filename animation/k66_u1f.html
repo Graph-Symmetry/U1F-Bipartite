@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uniform 1-factorisation of K6,6: how the search works</title>
+<style>
+:root { --bg:#fff; --fg:#1a1a1a; --mut:#666; --line:#e2e2e2; --chip:#f3f3f3; --even:#1a1a1a; --odd:#fff;
+        --r1:#257de0; --r2:#f47230; --cand:#00a07f; --dead:#c9c9c9; --hit:#6a4ce2; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg:#191919; --fg:#efefef; --mut:#9c9c9c; --line:#333; --chip:#262626; --even:#efefef; --odd:#191919;
+          --r1:#338ced; --r2:#e76624; --cand:#00b894; --dead:#4a4a4a; --hit:#9887ef; }
+}
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width:980px; margin:0 auto; padding:20px; }
+h1 { font-size:20px; font-weight:500; margin:0 0 4px; }
+.sub { color:var(--mut); font-size:13px; margin:0 0 16px; }
+.wrap { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:20px; align-items:start; }
+@media (max-width:820px) { .wrap { grid-template-columns:1fr; } }
+svg { width:100%; height:auto; display:block; }
+#pic { max-width:440px; margin:0 auto; }
+.panel h2 { font-size:16px; font-weight:500; margin:0 0 6px; }
+.panel p { margin:0 0 10px; }
+#text { margin-top:14px; }
+.ctrl { display:flex; gap:8px; align-items:center; margin:0 0 14px; flex-wrap:wrap; }
+button { font:inherit; font-size:14px; padding:6px 12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); cursor:pointer; }
+button:hover { border-color:var(--mut); }
+.step { color:var(--mut); font-size:13px; min-width:3.2em; text-align:center; }
+.groups { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin:10px 0; }
+.g { text-align:center; font-size:12px; color:var(--mut); }
+.chips { display:flex; flex-direction:column; gap:4px; margin-top:4px; }
+.chip { font-size:12px; padding:3px 0; border-radius:6px; background:var(--chip); color:var(--fg); border:1px solid transparent; transition:all .3s; }
+.chip.dead { color:var(--dead); text-decoration:line-through; }
+.chip.orb { border-color:var(--hit); color:var(--hit); }
+.chip.root, .chip.pick { background:var(--cand); color:#fff; }
+.legend { display:flex; flex-wrap:wrap; gap:12px; font-size:12px; color:var(--mut); margin-top:6px; }
+.legend span { display:flex; align-items:center; gap:5px; }
+.sw { width:14px; height:3px; border-radius:2px; display:inline-block; }
+.note { font-size:13px; color:var(--mut); min-height:3.1em; }
+#factors { font:13px/1.7 ui-monospace, Consolas, monospace; margin-top:10px; white-space:pre; color:var(--fg); }
+#factors .sw { margin-right:8px; vertical-align:middle; }
+</style>
+</head>
+<body>
+<main>
+<h1>Uniform 1-factorisation of K<sub>6,6</sub>, type 4.8: how the search works</h1>
+<p class="sub">Worked example of the method in "A method for classifying uniform 1-factorisations of complete bipartite graphs".
+Filled and hollow dots are the two sides of K<sub>6,6</sub>.</p>
+<div class="wrap">
+  <div>
+    <svg id="pic" viewBox="85 5 390 390" role="img" aria-label="Vertices of K6,6 on a 4-cycle and an 8-cycle, with the current factors drawn as coloured edges"></svg>
+    <div class="legend" id="legend"></div>
+  </div>
+  <div class="panel">
+    <div class="ctrl">
+      <button id="prev" aria-label="Previous step">&#8592; Back</button>
+      <span class="step" id="stepno"></span>
+      <button id="next" aria-label="Next step">Next &#8594;</button>
+      <button id="play">Play</button>
+    </div>
+    <h2 id="title"></h2>
+    <div class="groups" id="groups"></div>
+    <p class="note" id="note"></p>
+  </div>
+</div>
+<div class="panel">
+  <p id="text"></p>
+</div>
+<div id="factors"></div>
+</main>
+<script>
+const K66 = {"N": 12, "lens": [4, 8], "starts": [0, 4], "R1": [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]], "R2": [[0, 3], [1, 2], [4, 11], [5, 6], [7, 8], [9, 10]], "cands": [[[0, 5], [1, 4], [2, 11], [3, 8], [6, 9], [7, 10]], [[0, 5], [1, 10], [2, 7], [3, 6], [4, 9], [8, 11]], [[0, 5], [1, 10], [2, 9], [3, 8], [4, 7], [6, 11]], [[0, 5], [1, 4], [2, 9], [3, 6], [7, 10], [8, 11]], [[0, 7], [1, 6], [2, 11], [3, 8], [4, 9], [5, 10]], [[0, 7], [1, 4], [2, 11], [3, 10], [5, 8], [6, 9]], [[0, 7], [1, 6], [2, 5], [3, 10], [4, 9], [8, 11]], [[0, 7], [1, 4], [2, 9], [3, 8], [5, 10], [6, 11]], [[0, 9], [1, 6], [2, 11], [3, 10], [4, 7], [5, 8]], [[0, 9], [1, 6], [2, 5], [3, 4], [7, 10], [8, 11]], [[0, 9], [1, 8], [2, 7], [3, 4], [5, 10], [6, 11]], [[0, 9], [1, 8], [2, 5], [3, 10], [4, 7], [6, 11]], [[0, 11], [1, 10], [2, 7], [3, 4], [5, 8], [6, 9]], [[0, 11], [1, 10], [2, 9], [3, 6], [4, 7], [5, 8]], [[0, 11], [1, 8], [2, 5], [3, 4], [6, 9], [7, 10]], [[0, 11], [1, 8], [2, 7], [3, 6], [4, 9], [5, 10]]], "candCycR1": [[4, 8], [8, 4], [8, 4], [4, 8], [4, 8], [8, 4], [4, 8], [8, 4], [8, 4], [8, 4], [4, 8], [4, 8], [4, 8], [4, 8], [8, 4], [8, 4]], "groups": {"5": [0, 1, 2, 3], "7": [4, 5, 6, 7], "9": [8, 9, 10, 11], "11": [12, 13, 14, 15]}, "gens": {"rotate the 4-cycle by 2": [2, 3, 0, 1, 4, 5, 6, 7, 8, 9, 10, 11], "rotate the 8-cycle by 2": [0, 1, 2, 3, 6, 7, 8, 9, 10, 11, 4, 5], "reflect both cycles (sides swap)": [1, 0, 3, 2, 5, 4, 11, 10, 9, 8, 7, 6], "rotate both cycles by 1 (R1 and R2 swap)": [1, 2, 3, 0, 5, 6, 7, 8, 9, 10, 11, 4]}, "Gorder": 32, "orbit": [{"cand": 0, "path": []}, {"cand": 3, "path": ["reflect both cycles (sides swap)"]}, {"cand": 6, "path": ["rotate the 8-cycle by 2"]}, {"cand": 9, "path": ["rotate both cycles by 1 (R1 and R2 swap)"]}, {"cand": 14, "path": ["rotate the 4-cycle by 2"]}, {"cand": 1, "path": ["rotate the 4-cycle by 2", "rotate the 8-cycle by 2"]}, {"cand": 4, "path": ["reflect both cycles (sides swap)", "rotate the 8-cycle by 2"]}, {"cand": 10, "path": ["rotate the 8-cycle by 2", "rotate the 8-cycle by 2"]}, {"cand": 12, "path": ["rotate the 8-cycle by 2", "reflect both cycles (sides swap)"]}, {"cand": 15, "path": ["rotate the 8-cycle by 2", "rotate both cycles by 1 (R1 and R2 swap)"]}, {"cand": 2, "path": ["rotate the 8-cycle by 2", "rotate the 8-cycle by 2", "rotate both cycles by 1 (R1 and R2 swap)"]}, {"cand": 5, "path": ["rotate the 4-cycle by 2", "rotate the 8-cycle by 2", "reflect both cycles (sides swap)"]}, {"cand": 7, "path": ["rotate the 4-cycle by 2", "rotate the 8-cycle by 2", "rotate the 8-cycle by 2"]}, {"cand": 8, "path": ["rotate the 8-cycle by 2", "rotate both cycles by 1 (R1 and R2 swap)", "reflect both cycles (sides swap)"]}, {"cand": 11, "path": ["rotate the 8-cycle by 2", "rotate the 8-cycle by 2", "reflect both cycles (sides swap)"]}, {"cand": 13, "path": ["rotate the 8-cycle by 2", "rotate the 8-cycle by 2", "rotate the 8-cycle by 2"]}], "trace": [{"ev": "root", "cand": 0, "chosen": [0], "live": {"7": [6], "9": [10], "11": [13]}}, {"ev": "choose-group", "group": 7, "live": {"7": [6], "9": [10], "11": [13]}}, {"ev": "try", "group": 7, "cand": 6, "chosen": [0, 6], "live": {"9": [10], "11": [13]}}, {"ev": "choose-group", "group": 9, "live": {"9": [10], "11": [13]}}, {"ev": "try", "group": 9, "cand": 10, "chosen": [0, 6, 10], "live": {"11": [13]}}, {"ev": "choose-group", "group": 11, "live": {"11": [13]}}, {"ev": "try", "group": 11, "cand": 13, "chosen": [0, 6, 10, 13], "live": {}}, {"ev": "solution", "chosen": [0, 6, 10, 13]}, {"ev": "back", "cand": 13}, {"ev": "back", "cand": 10}, {"ev": "back", "cand": 6}], "solution": [[[0, 1], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11]], [[0, 3], [1, 2], [4, 11], [5, 6], [7, 8], [9, 10]], [[0, 5], [1, 4], [2, 11], [3, 8], [6, 9], [7, 10]], [[0, 7], [1, 6], [2, 5], [3, 10], [4, 9], [8, 11]], [[0, 9], [1, 8], [2, 7], [3, 4], [5, 10], [6, 11]], [[0, 11], [1, 10], [2, 9], [3, 6], [4, 7], [5, 8]]], "aut": 120};
+</script>
+<script>
+const D = K66, N = D.N, NS = "http://www.w3.org/2000/svg";
+const svg = document.getElementById("pic");
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ROWC = ["--r1", "--r2", "--cand", "#f2a600", "#ee7fac", "#6a4ce2"];
+const col = c => c.startsWith("--") ? css(c) : c;
+
+// home positions: 4-cycle on the left circle, 8-cycle on the right circle
+const home = [];
+// square inside the octagon, its centre shifted left;
+// every edge stays at least 16 px from other vertices
+const C8 = [280, 200], R8 = 180, R4 = 65, A4 = 225 * Math.PI / 180, A8 = 22.5 * Math.PI / 180;   // square at 45 degrees: 0 lower left, 2 upper right
+const C4 = [C8[0] - R8 / 2 / Math.SQRT2, C8[1]];   // same height as the octagon's centre
+// the square runs counterclockwise (1 and 3 swapped); its labels turn clockwise while the octagon's turn counterclockwise
+const P4 = t => { const a = -Math.PI / 2 + A4 - t * Math.PI / 2; return [C4[0] + R4 * Math.cos(a), C4[1] + R4 * Math.sin(a)]; };
+const P8 = t => { const a = -Math.PI / 2 + A8 + t * Math.PI / 4; return [C8[0] + R8 * Math.cos(a), C8[1] + R8 * Math.sin(a)]; };
+for (let i = 0; i < 4; i++) home.push(P4(i));
+for (let i = 0; i < 8; i++) home.push(P8(i));
+let slot = [...Array(N).keys()];          // slot[v] = home position currently holding label v
+let pos = slot.map(s => home[s].slice());
+
+const gEdges = document.createElementNS(NS, "g"), gVerts = document.createElementNS(NS, "g");
+svg.append(gEdges, gVerts);
+const vEl = [];
+for (let v = 0; v < N; v++) {
+  const g = document.createElementNS(NS, "g");
+  const c = document.createElementNS(NS, "circle"); c.setAttribute("r", 11); c.setAttribute("stroke-width", 2);
+  const t = document.createElementNS(NS, "text"); t.textContent = v; t.setAttribute("text-anchor", "middle");
+  t.setAttribute("dy", "4"); t.setAttribute("font-size", "11");
+  g.append(c, t); gVerts.append(g); vEl.push({ g, c, t });
+}
+let layers = [];                           // [{edges:[[a,b]...], color, width, dash}]
+function draw() {
+  gEdges.textContent = "";
+  for (const L of layers) for (const s of (L.segs || L.edges.map(([a, b]) => [pos[a], pos[b]]))) {
+    const l = document.createElementNS(NS, "line");
+    l.setAttribute("x1", s[0][0]); l.setAttribute("y1", s[0][1]); l.setAttribute("x2", s[1][0]); l.setAttribute("y2", s[1][1]);
+    l.setAttribute("stroke", col(L.color)); l.setAttribute("stroke-width", L.width || 3); l.setAttribute("stroke-linecap", "round");
+    if (L.dash) l.setAttribute("stroke-dasharray", L.dash);
+    if (L.op) l.setAttribute("opacity", L.op);
+    gEdges.append(l);
+  }
+  for (let v = 0; v < N; v++) {
+    const e = vEl[v]; e.g.setAttribute("transform", `translate(${pos[v][0]},${pos[v][1]})`);
+    const even = v % 2 === 0;
+    e.c.setAttribute("fill", css(even ? "--even" : "--odd")); e.c.setAttribute("stroke", css("--even"));
+    e.t.setAttribute("fill", css(even ? "--odd" : "--even"));
+  }
+}
+let anim = null;
+// point travelling from vertex a to vertex b along its circle (vertices themselves never move)
+function along(a, b, e) {
+  const cx = a < 4 ? 140 : 390, r = a < 4 ? 80 : 130;
+  const ang = p => Math.atan2(home[p][1] - 200, home[p][0] - cx);
+  let d = ang(b) - ang(a); while (d <= -Math.PI + 1e-9) d += 2 * Math.PI; while (d > Math.PI + 1e-9) d -= 2 * Math.PI;
+  const t = ang(a) + d * e; return [cx + r * Math.cos(t), 200 + r * Math.sin(t)];
+}
+function moveEdges(E, g, base, ms, done) { // animate the edges E to their image under g
+  const t0 = performance.now();
+  cancelAnimationFrame(anim);
+  // edges at 0,1,2,3 keep that end and swing the other end to the new partner; the rest follow g
+  const partner = M => { const p = []; for (const [a, b] of M) { p[a] = b; p[b] = a; } return p; };
+  const oldP = partner(E), newP = partner(E.map(([a, b]) => [g[a], g[b]]));
+  const rest = E.filter(([a, b]) => a > 3 && b > 3);
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    const segs = [0, 1, 2, 3].map(v => [home[v], along(oldP[v], newP[v], e)])
+      .concat(rest.map(([a, b]) => [along(a, g[a], e), along(b, g[b], e)]));
+    layers = base.concat([{ segs, color: "--cand", width: 4 }]);
+    draw();
+    if (k < 1) anim = requestAnimationFrame(tick); else done && done();
+  };
+  anim = requestAnimationFrame(tick);
+}
+function resetPos() { slot = [...Array(N).keys()]; pos = slot.map(s => home[s].slice()); }
+const key = E => E.map(([a, b]) => a < b ? a + "-" + b : b + "-" + a).sort().join(",");
+const candKey = D.cands.map(key);
+
+// groups panel
+const gl = Object.keys(D.groups);
+function groupsPanel(state, shown) {      // state: cand id -> class list; shown: ids written so far (all if omitted)
+  const box = document.getElementById("groups"); box.textContent = "";
+  for (const k of gl) {
+    const d = document.createElement("div"); d.className = "g"; d.textContent = "0 – " + k;
+    const cs = document.createElement("div"); cs.className = "chips";
+    for (const c of D.groups[k]) {
+      const ch = document.createElement("div"); ch.className = "chip " + (state[c] || ""); ch.textContent = (!shown || shown.has(c)) ? "M" + c : "\u00a0"; cs.append(ch);
+    }
+    d.append(cs); box.append(d);
+  }
+}
+function legend(items) {
+  const L = document.getElementById("legend"); L.textContent = "";
+  for (const [c, t] of items) { const s = document.createElement("span"); const w = document.createElement("i"); w.className = "sw"; w.style.background = col(c); s.append(w, document.createTextNode(t)); L.append(s); }
+  factorList(items);
+}
+// the edges of R1, R2 and every M named in the legend, one line each; the newest M in bold
+function factorList(items) {
+  const F = document.getElementById("factors"); F.textContent = "";
+  let last = -1; items.forEach(([, t], i) => { if (/M\d+$/.test(t)) last = i; });
+  items.forEach(([c, t], i) => {
+    const m = t.match(/M(\d+)$/), E = t === "R1" ? R1 : t === "R2" ? R2 : m ? D.cands[+m[1]] : null;
+    if (!E) return;
+    const d = document.createElement("div"); if (i === last) d.style.fontWeight = "700";
+    const w = document.createElement("i"); w.className = "sw"; w.style.background = col(c);
+    d.append(w, document.createTextNode((m ? "M" + m[1] : t).padEnd(4) + E.map(([a, b]) => (a + "-" + b).padEnd(6)).join("")));
+    F.append(d);
+  });
+}
+function cycOf(A, B) {                     // cycle lengths of A u B (edge lists on labels)
+  const a = [], b = []; for (const [x, y] of A) { a[x] = y; a[y] = x; } for (const [x, y] of B) { b[x] = y; b[y] = x; }
+  const seen = new Set(), out = [];
+  for (let s = 0; s < N; s++) { if (seen.has(s)) continue; let v = s, L = 0; do { seen.add(v); v = a[v]; seen.add(v); v = b[v]; L += 2; } while (v !== s); out.push(L); }
+  return out.sort((p, q) => p - q).join(" + ");
+}
+
+const root = D.trace[0].cand;
+const sol = D.trace.find(t => t.ev === "solution").chosen;
+const R1 = D.R1, R2 = D.R2;
+const steps = [];
+const S = (title, text, run) => steps.push({ title, text, run });
+
+S("K₆,₆ and the standard pair", "Twelve vertices, two sides. The search fixes two factors in advance, R1 (blue) and R2 (orange), so that R1 ∪ R2 is one 4-cycle and one 8-cycle: type 4.8. Every factorisation of type 4.8 has a relabelled copy containing this pair.",
+  () => { resetPos(); layers = [{ edges: R1, color: "--r1" }, { edges: R2, color: "--r2" }]; draw();
+          legend([["--r1", "R1"], ["--r2", "R2"]]); groupsPanel({}, new Set()); note(""); });
+S("A candidate", "A candidate is a perfect matching (green) that forms type 4.8 with R1 and with R2. Here M" + root + " with R1 gives cycles " + cycOf(D.cands[root], R1) + ".",
+  () => { resetPos(); layers = [{ edges: R1, color: "--r1", op: 0.5 }, { edges: R2, color: "--r2", op: 0.5 }, { edges: D.cands[root], color: "--cand", width: 4 }]; draw();
+          legend([["--r1", "R1"], ["--r2", "R2"], ["--cand", "candidate M" + root]]); groupsPanel({ [root]: "root" }, new Set([root])); note(""); });
+S("… and with R2", "The same candidate with R2 also gives " + cycOf(D.cands[root], R2) + ". There are 16 candidates. A factorisation contains R1, R2 and one candidate from each of the four groups, named by the partner of vertex 0.",
+  () => { resetPos(); layers = [{ edges: R1, color: "--r1", op: 0.5 }, { edges: R2, color: "--r2", op: 0.5 }, { edges: D.cands[root], color: "--cand", width: 4 }]; draw();
+          legend([["--r1", "R1"], ["--r2", "R2"], ["--cand", "candidate M" + root]]); groupsPanel({ [root]: "root" }, new Set([root])); note("16 candidates in 4 groups of 4."); });
+S("Symmetries of the pair", "Turning the labels of both circles one step counterclockwise is an element of G (it swaps R1 and R2): the edges stay in place and the picture becomes another candidate. Seven turns visit 8 candidates. Turning only the 4-circle by two steps is also in G and gives a candidate of the other 8, and seven more turns visit them. No edge ever moves; only the labels do.",
+  () => orbitWalk());
+S("One orbit, one job", "All 16 candidates lie in one orbit of G, so every factorisation through (R1, R2) can be moved to one containing M" + root + ". The whole search is one job with root M" + root + ". (With several orbits there is one job per orbit, and the ownership rule gives each factorisation to the job of its smallest orbit.)",
+  () => { resetPos(); layers = [{ edges: R1, color: "--r1", op: 0.5 }, { edges: R2, color: "--r2", op: 0.5 }, { edges: D.cands[root], color: "--cand", width: 4 }]; draw();
+          legend([["--r1", "R1"], ["--r2", "R2"], ["--cand", "root M" + root]]);
+          const st = {}; for (const c of D.orbit) st[c.cand] = "orb"; st[root] = "root"; groupsPanel(st); note("Orbit of the root: 16 of 16 candidates."); });
+S("Filtering by the root", "In the job, a candidate of the other groups stays alive only if it forms 4.8 with the root too. Each group drops from 4 candidates to 1.",
+  () => { liveState(D.trace[0].live, [root]); draw(); });
+for (const t of D.trace.filter(t => t.ev === "try")) {
+  const k = t.group, c = t.cand;
+  S("Choose group 0 – " + k, "The group with the fewest live candidates is chosen next; its only candidate M" + c + " is added. The other groups keep the candidates compatible with every chosen factor.",
+    () => liveState(t.live, t.chosen));
+}
+S("A uniform 1-factorisation", "Six factors, every two of them forming a 4-cycle and an 8-cycle. It is the only class of type 4.8: |Aut| = " + D.aut + ", and its 6·5·16 / 120 = 4 labelled copies through (R1, R2) contain each candidate once. K₆,₆ has no other non-perfect uniform 1-factorisation, and no perfect one.",
+  () => { resetPos(); layers = D.solution.map((E, i) => (i === D.solution.length - 1 ? { edges: E, color: ROWC[i], width: 4 } : { edges: E, color: ROWC[i], op: 0.5 })); draw();
+          legend(D.solution.map((E, i) => [ROWC[i], i < 2 ? "R" + (i + 1) : "M" + sol[i - 2]]));
+          const st = {}; st[root] = "pick"; for (const c of sol) st[c] = "pick"; for (const k of gl) for (const c of D.groups[k]) if (!st[c]) st[c] = "dead"; groupsPanel(st); note("Factorisation: R1, R2, M" + [root].concat(sol.slice(1)).join(", M") + "."); });
+
+function note(s) { document.getElementById("note").textContent = s; }
+function liveState(live, chosen) {
+  resetPos();
+  layers = [{ edges: R1, color: "--r1", op: 0.5 }, { edges: R2, color: "--r2", op: 0.5 }].concat(chosen.map((c, i) => (i === chosen.length - 1 ? { edges: D.cands[c], color: ROWC[2 + i], width: 4 } : { edges: D.cands[c], color: ROWC[2 + i], op: 0.5 })));
+  draw();
+  legend([["--r1", "R1"], ["--r2", "R2"]].concat(chosen.map((c, i) => [ROWC[2 + i], "M" + c])));
+  const st = {}; const alive = new Set(Object.values(live).flat());
+  for (const k of gl) for (const c of D.groups[k]) st[c] = chosen.includes(c) ? "pick" : (alive.has(c) ? "" : "dead");
+  groupsPanel(st);
+  note("Live candidates per remaining group: " + Object.entries(live).map(([k, v]) => "0–" + k + ": " + v.length).join(", ") + ".");
+}
+
+// orbit walk: both circles' labels turn one step counterclockwise ("rotate both cycles by 1", in G);
+// every edge keeps its physical place. Between turns the second candidate with the same chords is shown.
+let walkTimer = null, walkDone = true;
+function orbitWalk() {
+  walkDone = false;
+  resetPos();
+  const L = j => 4 + ((j % 8) + 8) % 8;
+  const has = (M, a, b) => M.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+  const atPos = sh => D.cands.map((M, i) => i).filter(i => has(D.cands[i], L(sh), L(sh + 3)) && has(D.cands[i], L(sh + 1), L(sh + 4)));
+  const g = v => v < 4 ? (v + 1) % 4 : L(v - 4 + 1);
+  const imageOf = id => candKey.indexOf(key(D.cands[id].map(([a, b]) => [g(a), g(b)])));
+  // sequence of {s, id}: s = how many steps the labels have turned
+  // 7 turns through the first group of 8 (edges never move), one switch, 7 turns through the second group
+  const seq = []; let c = atPos(0)[0];
+  for (let sh = 0; sh < 8; sh++) { seq.push({ s: sh, id: c }); if (sh < 7) c = imageOf(c); }
+  c = atPos(7).find(i => i !== c); seq.push({ s: 7, id: c });
+  for (let sh = 8; sh < 15; sh++) { c = imageOf(c); seq.push({ s: sh, id: c }); }
+  for (let k = 1; k < seq.length; k++) seq[k].turn = seq[k].s !== seq[k - 1].s;
+  const base = [{ edges: R1, color: "--r1", op: 0.4 }, { edges: R2, color: "--r2", op: 0.4 }];
+  let off4 = 0;                            // extra turn of the 4-circle labels (2 after the half-turn)
+  const place = sh => { for (let v = 0; v < 4; v++) pos[v] = P4(v - sh - off4); for (let j = 0; j < 8; j++) pos[4 + j] = P8(j - sh); };
+  const show = (sh, segs) => { place(sh); layers = base.concat([{ segs, color: "--cand", width: 4 }]); draw(); };
+  const segsOf = id => D.cands[id].map(([a, b]) => [pos[a].slice(), pos[b].slice()]);
+  const st = {}, seen = new Set();
+  const mark = k => { const { s: sh, id } = seq[k]; seen.add(id);
+    for (const c of seen) st[c] = "orb"; st[id] = "pick"; groupsPanel(st, seen);
+    factorList([["--r1", "R1"], ["--r2", "R2"], ["--cand", "M" + id]]);   // each candidate is written into its cell when it is first drawn
+    note("Chords {" + L(sh) + "," + L(sh + 3) + "}, {" + L(sh + 1) + "," + L(sh + 4) + "}: M" + id + "; vertex 0 meets " + D.cands[id].find(e => e.includes(0)).find(x => x !== 0) + ". Seen " + seen.size + " of 16."); };
+  legend([["--r1", "R1"], ["--r2", "R2"], ["--cand", "candidate"]]);
+  place(0); show(0, segsOf(seq[0].id)); mark(0);
+  let k = 0;
+  const animate = (ms, frame, done) => {
+    const t0 = performance.now(); cancelAnimationFrame(anim);
+    const tick = now => { const u = Math.min(1, (now - t0) / ms), e = u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      frame(e); if (u < 1) anim = requestAnimationFrame(tick); else done(); };
+    anim = requestAnimationFrame(tick);
+  };
+  const stepOnce = () => {
+    if (k === seq.length - 1) { note("All " + seen.size + " of 16 candidates: one orbit of G."); walkDone = true; return; }
+    const A = seq[k], B = seq[k + 1];
+    if (B.turn) {                          // labels turn, edges stay
+      place(A.s); const fixed = segsOf(A.id);
+      note("Turning both circles one step counterclockwise: M" + A.id + " becomes M" + B.id + "…");
+      animate(1300, e => show(A.s + e, fixed), () => { k++; show(B.s, segsOf(B.id)); mark(k); walkTimer = setTimeout(stepOnce, 800); });
+    } else {                               // half-turn of the 4-circle labels: M0..M7 -> M8..M15, edges stay
+      place(A.s); const fixed = segsOf(A.id);
+      note("Turning the 4-circle by two steps: M" + A.id + " becomes M" + B.id + "…");
+      animate(1600, e => { off4 = 2 * e; show(A.s, fixed); }, () => { off4 = 2; k++; show(B.s, segsOf(B.id)); mark(k); walkTimer = setTimeout(stepOnce, 1200); });
+    }
+  };
+  walkTimer = setTimeout(stepOnce, 1200);
+}
+
+let cur = 0, playing = null;
+function show(i) {
+  clearTimeout(walkTimer); cancelAnimationFrame(anim); walkDone = true;
+  cur = Math.max(0, Math.min(steps.length - 1, i));
+  document.getElementById("title").textContent = steps[cur].title;
+  document.getElementById("text").textContent = steps[cur].text;
+  document.getElementById("stepno").textContent = (cur + 1) + " / " + steps.length;
+  steps[cur].run();
+}
+document.getElementById("prev").onclick = () => { stopPlay(); show(cur - 1); };
+document.getElementById("next").onclick = () => { stopPlay(); show(cur + 1); };
+function stopPlay() { clearInterval(playing); playing = null; document.getElementById("play").textContent = "Play"; }
+document.getElementById("play").onclick = () => {
+  if (playing) return stopPlay();
+  document.getElementById("play").textContent = "Pause";
+  playing = setInterval(() => { if (cur === steps.length - 1) return stopPlay(); if (walkDone) show(cur + 1); }, 7000);
+};
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => show(cur));
+show(0);
+</script>
+</body>
+</html>
