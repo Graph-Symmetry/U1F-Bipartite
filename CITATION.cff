@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "Non-perfect uniform 1-factorisations of K(n,n) up to K(13,13)"
+message: "If you use the list of classes, please cite the Zenodo dataset."
+type: dataset
+authors:
+  - family-names: Tertitski
+    given-names: Leonid M.
+    orcid: "https://orcid.org/0009-0002-7556-9552"
+doi: 10.5281/zenodo.25501840
+repository-code: "https://github.com/Graph-Symmetry/U1F-Bipartite"
+license:
+  - CC0-1.0
+  - MIT
+keywords:
+  - uniform 1-factorisation
+  - complete bipartite graph
+  - Latin square
+  - exhaustive classification

@@ -1,9 +1,12 @@
 # Uniform 1-factorisations of complete bipartite graphs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25501840.svg)](https://doi.org/10.5281/zenodo.25501840)
+
 Data and code for the preprint *A method for classifying uniform 1-factorisations of complete bipartite graphs,
 and its application to K(11,11), K(12,12) and K(13,13)* (L. M. Tertitski).
 
-A 1-factorisation of K(n,n) is **uniform** when every pair of its factors has the same cycle type. This
+A 1-factorisation of K(n,n) is **uniform** when every pair of its factors has the same cycle type. A type is
+written by its cycle lengths: 6.6.10 means that the union of any two factors is two 6-cycles and one 10-cycle. This
 repository holds the complete list of non-perfect uniform 1-factorisations of K(n,n) for 2 <= n <= 13,
 up to isomorphism: 24 classes, every one with a non-trivial automorphism group.
 
@@ -23,6 +26,8 @@ up to isomorphism: 24 classes, every one with a non-trivial automorphism group.
 | K(13,13) | 6.8.12 | 1 | 39 |
 | K(13,13) | 4.6.16 | 1 | 39 |
 
+The class files are also on Zenodo: https://doi.org/10.5281/zenodo.25501840.
+
 ## Contents
 
 - `classes/` — one file per type, `K<n>_<n>_U1F_<type>.txt`. Each class: a header `#k |Aut| = a`, then one
@@ -33,6 +38,7 @@ up to isomorphism: 24 classes, every one with a non-trivial automorphism group.
   single file). `gen_k66_data.py` generates its data.
 - `analysis/` — the checks of Section 4.1, one `.bat` file each: `symmetry.bat` (automorphisms and starters),
   `quadratic.bat` (bordered quadratic Latin squares), `cyclic.bat` (diagonally cyclic Latin squares).
+  `verify.bat` checks every class file independently of the search program (about 5 seconds, needs only Python 3).
   See `analysis/README.md` for examples.
 
 ## Running the search
@@ -53,11 +59,22 @@ Each run searches the type completely and compares the classes it finds with the
 | | `K12-12`: all types with 0 classes | about 6.5 hours |
 | | `K13-13`: all types with 0 classes | about 26 hours |
 
-The runs use 6 threads; set the variable `THR` for another number (at most 8). The files in `classes/` hold the same
-classes; for K(8,8) 4.12, K(9,9) 6.6.6 and K(11,11) 6.6.10 they are given there in a different, isomorphic labelling.
+Times are for a laptop with an Intel Core i7-12700H processor. The runs use 6 threads; set the variable `THR` for another number (at most 8). The files in `classes/` hold the same
+classes; for K(8,8) 4.12, K(9,9) 6.6.6 and K(11,11) 6.6.10 they are given there in an isomorphic labelling.
 
 To call the program directly: `knu1f_bip.exe <n> <type> max <threads> <K> <first job> <last job>`,
 e.g. `knu1f_bip.exe 8 4.12 max 4 8 0 12`.
+
+The `.bat` files are for Windows. The source also has the code paths for Linux with GCC or Clang on an x86-64 processor
+with AVX2 and BMI2, but this build has not been tested yet:
+
+```
+g++ -O3 -std=c++17 -mavx2 -mbmi2 -mpopcnt -pthread src/knu1f_bip.cpp -o knu1f_bip
+```
+
+## Licence
+
+Source code: MIT. The class files in `classes/` and the results in `runs/`: CC0 1.0. See `LICENSE`. To cite, see `CITATION.cff`.
 
 ## Help
 

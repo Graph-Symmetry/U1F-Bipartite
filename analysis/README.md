@@ -1,16 +1,38 @@
-# Analysis: the checks of Section 4.1
+# Analysis: checks of the classes
 
-Three independent checks of the 24 classes in `../classes`. Start each one with its `.bat` file (double-click). They need
-Python 3, without extra packages; task 3 also needs Visual Studio the first time, to build a small C++ program.
+Four checks of the 24 classes in `../classes`. The first one, `verify.bat`, checks the class files themselves; the
+other three belong to Section 4.1 of the paper. Start each one with its `.bat` file (double-click). They need
+Python 3, without extra packages; `cyclic.bat` also needs Visual Studio the first time, to build a small C++ program.
 
 | start | question | time |
 |---|---|---|
+| `verify.bat` | Is every class file correct? | about 5 seconds |
 | `symmetry.bat` | What is the symmetry of each class, and does the class come from a starter? | about 40 seconds |
 | `quadratic.bat` | Which classes come from bordered quadratic Latin squares? | a few seconds |
 | `cyclic.bat` | Which classes come from diagonally cyclic Latin squares, with or without a border? | about 30 seconds |
 
 The results are printed on the screen. To keep them in a file: `symmetry.bat > symmetry.txt` (press Enter at the end).
 To run without the key press at the end: `set NOPAUSE=1` before the start.
+
+## verify.bat
+
+`verify_classes.py` is a standalone program: it shares nothing with the search program or with `common.py`. For every
+class it checks that each line is a 1-factor, that the n factors share no edge, that every two factors have the cycle
+type of the file name, and that the number of automorphisms is the |Aut| in the file. It also checks that no two classes
+of a file are isomorphic. Example:
+
+```
+OK     K9_9_U1F_6.6.6.txt            2 class(es), |Aut| 7776, 972
+```
+
+The last line is the result:
+
+```
+12 files, 24 classes verified, 0 file(s) with errors
+```
+
+It checks the classes in the list; that no class is missing is the result of the search. On Linux or macOS:
+`python3 verify_classes.py`.
 
 ## 1. symmetry.bat
 
@@ -65,8 +87,9 @@ Every one of the 849 factorisations belongs to a known class. A factorisation ou
 
 | file | contents |
 |---|---|
+| `verify_classes.py` | the program started by `verify.bat` |
 | `symmetry.py`, `quadratic.py`, `cyclic_match.py` | the programs started by the `.bat` files |
-| `cyclic.cpp`, `build_cyclic.bat` | the C++ program of task 3 and its build |
+| `cyclic.cpp`, `build_cyclic.bat` | the C++ program of `cyclic.bat` and its build |
 | `common.py` | shared functions: read a class file, cycle type, automorphisms, isomorphism test |
 
 `common.py` can also be used for your own checks. Example, run in this folder:
