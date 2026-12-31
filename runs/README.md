@@ -9,6 +9,8 @@ Build the program first: `build.bat` in the main folder (it makes `src/knu1f_bip
   one 20-cycle in the union of any two factors.
 - `C<type>.txt`, next to the .bat file, is **the result**: all classes of this type.
 - `No-Results` holds the runs of all types with 0 classes, so there are no result files in it.
+- `Perfect` is a test with known results: the perfect type 2n for K(3,3), K(5,5), K(7,7) and K(9,9). These classes are
+  not part of the 24 classes of the paper.
 - `run_type.bat` is the common part, called by all the others. Do not start it by hand.
 
 | .bat file | result file | classes | \|Aut\| of the classes, in file order | time (6 threads) |
@@ -25,6 +27,8 @@ Build the program first: `build.bat` in the main folder (it makes `src/knu1f_bip
 | `K13-13/C4-4-6-6-6.bat` | `K13-13/C4-4-6-6-6.txt` | 1 | 156 | seconds |
 | `K13-13/C6-8-12.bat` | `K13-13/C6-8-12.txt` | 1 | 39 | about 1.2 hours |
 | `K13-13/C4-6-16.bat` | `K13-13/C4-6-16.txt` | 1 | 39 | about 76 hours |
+| `Perfect/C6.bat`, `C10.bat`, `C14.bat` | `Perfect/C6.txt`, ... | 1, 1, 2 | in the files | seconds |
+| `Perfect/C18.bat` | `Perfect/C18.txt` | 37 | in the file | about 20 seconds |
 | `No-Results/K6-6_to_K11-11.bat` | none | 0 | | about 2 minutes |
 | `No-Results/K12-12.bat` | none | 0 | | about 6.5 hours |
 | `No-Results/K13-13.bat` | none | 0 | | about 26 hours |
